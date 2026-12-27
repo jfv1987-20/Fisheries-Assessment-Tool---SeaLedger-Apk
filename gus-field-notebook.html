@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gus's Field Notebook</title>
+<meta name="claude:search" content="A calm, case-based study game for the Philippine Fisheries Professional Licensure Exam. The player joins Gus, a young mullet and field trainee, answers seven questions to collect clues, then picks a diagnosis and a fix. Quiet blue-green notebook look with labeled pond diagrams. Also: fisheries board exam reviewer, aquaculture quiz, shrimp pond mystery.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dfecea,#0f2224);--page:light-dark(#fbfdfc,#17302f);--ink:light-dark(#17363a,#e2efec);--soft:light-dark(#4b696b,#a3bdba);
+--line:light-dark(#b5cecb,#33504f);--deep:light-dark(#1f5a60,#0b1a1c);--act:light-dark(#1f5a60,#8fcac3);--onact:light-dark(#fff,#0f2224);
+--tint:light-dark(#e8f2f0,#1e3b3a);--ok:light-dark(#d3e9e1,#1f4a42);--okline:light-dark(#2f7d6b,#7cc9b4);--no:light-dark(#f7e2da,#4a2f2a);--noline:light-dark(#b0533a,#eba18a);
+--serif:Charter,"Bitstream Charter","Noto Serif",Georgia,serif;--sans:"Avenir Next","Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);line-height:1.18;margin:0;text-wrap:balance}
+h1{font-size:28px}h2{font-size:21px}h3{font-size:18px}h1:focus,h2:focus{outline:0}
+p{margin:0}a{color:var(--act)}ul,ol{margin:0;padding-left:1.3em}li+li{margin-top:6px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:54px;border-radius:12px;padding:12px 16px;border:1.5px solid var(--line);background:var(--page);text-align:left;width:100%;touch-action:manipulation}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--noline);outline-offset:2px}
+.go{background:var(--act);color:var(--onact);border-color:var(--act);text-align:center;font-weight:600}
+.go[disabled]{opacity:.45;cursor:default}
+.plain{width:auto;min-height:44px;border:0;background:none;padding:8px 4px;color:var(--act);font-weight:600}
+.small{font-size:14px;color:var(--soft)}
+.stack{display:grid;gap:14px}
+
+/* home */
+.cover{background:light-dark(#1f5a60,#0b1a1c);color:#eef7f5}
+.cover>div,main{max-width:640px;margin:auto;padding:24px 18px}
+.cover h1{font-size:clamp(34px,9vw,46px);line-height:1.05}
+.cover p{margin-top:10px;color:#cfe4e0;max-width:32em}
+.cover svg{display:block;width:100%;margin-top:14px}
+
+/* case */
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+header>div{max-width:640px;margin:auto;padding:4px 18px 10px}
+header .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
+.sheet{background:var(--page);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:20px 14px 20px 26px;display:grid;gap:16px;position:relative}
+.sheet::before{content:"";position:absolute;left:12px;top:0;bottom:0;border-left:1.5px solid var(--noline);opacity:.4}
+.gus{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;background:var(--tint);border-radius:12px;padding:12px}
+.gus svg{width:100%;display:block}
+.fig{margin:0}.fig svg{display:block;width:100%;height:auto;border-radius:10px}
+.fig text{font:600 16.5px var(--sans)}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.opt b{color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--act);background:var(--tint);box-shadow:inset 0 0 0 1px var(--act)}
+.opt.right{background:var(--ok);border-color:var(--okline)}.opt.wrong{background:var(--no);border-color:var(--noline)}
+.opt em{grid-column:2;font-style:normal;font-weight:600;font-size:14px}
+button.opt[disabled]{cursor:default}
+.num{display:flex;align-items:center;gap:10px}.num input{width:150px;min-height:56px;font-size:22px;border:1.5px solid var(--act);border-radius:12px;background:var(--page);padding:8px 14px}
+.bank{display:grid;gap:8px}.bank button[disabled]{opacity:.4;cursor:default}
+.fb{border-radius:12px;padding:16px;display:grid;gap:10px;background:var(--ok);border:1.5px solid var(--okline)}
+.fb.miss{background:var(--no);border-color:var(--noline)}
+.fb h2{font-size:19px}
+.work{font-weight:600;overflow-wrap:anywhere}
+.clue{border:1.5px dashed var(--okline);border-radius:10px;padding:12px 14px;background:var(--page)}
+.chk{border-left:0;padding:10px 12px;border-radius:8px;background:var(--tint);font-size:15px}
+details{border-top:1px solid var(--line);padding-top:4px}summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;color:var(--act);list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;font-weight:400}details[open]>summary::after{content:"\2212"}
+.clues li.off{color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.readings td:nth-child(n+2),.readings th:nth-child(n+2){font-variant-numeric:tabular-nums}
+.card{background:var(--page);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:18px;display:grid;gap:10px}
+[role=alert]{color:var(--noline);font-weight:600}[role=alert]:empty{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- =====================================================================
+ CASE DATA. Add new cases here. You do not need to touch the game code below.
+
+ To add a case: copy the whole { ... } block of an existing case, paste it
+ after the last one (separate with a comma), give it a new id, and edit it.
+
+ Question types
+   mc      options:[{t:'text', ok:true}, {t:'text', no:'why this fails'}, ...]
+   error   same as mc, but the ONE false line has ok:true (it is the thing to find)
+   compute answer, tol, unit, work:'worked solution', slips:[{v:number,no:'...'}], no:'default'
+   label   diagram:'name', pins:[{x,y,is:'label text',no:'why others fail here'}], extra:['decoy']
+ Every question needs: id, subject, topic, difficulty, source:[ids], clue, gus, why
+ and a retry:{...} (any type) that asks the same idea in different words.
+ Optional check:'...' prints a NEEDS CHECKING note after the answer.
+ If something is missing, the case shows a list of what to fix.
+====================================================================== -->
+<script>
+const CASES = [
+{
+  id:'aqua-rain-shrimp', rev:1,
+  subject:'Aquaculture',
+  title:'Why did the shrimp die after heavy rain?',
+  blurb:'A black tiger shrimp pond, one night of rain, and a morning of losses.',
+
+  arrive:{
+    text:['It rained hard all day and stopped at night. The air is still.',
+          'At 5 AM, dead black tiger shrimp lie in the deep end of a 1-meter pond.',
+          'The caretaker tested the surface water. “Oxygen is fine,” he says.'],
+    gus:'The surface looks fine, but the shrimp were not at the surface. Let’s look deeper.',
+    diagram:'pond'
+  },
+
+  diagrams:{
+    pond:{w:360,h:236,alt:'Side view of a shrimp pond after rain. A pale layer sits on top of darker water, with sludge on the bottom and shrimp near the sludge.',
+    art:`<rect width="360" height="236" fill="#a9c3c6"/>
+<g fill="#7f9fa4"><ellipse cx="92" cy="22" rx="62" ry="17"/><ellipse cx="150" cy="16" rx="52" ry="18"/><ellipse cx="262" cy="18" rx="66" ry="16"/></g>
+<g stroke="#e6f1f1" stroke-width="1.6" stroke-linecap="round"><path d="M62 44l-5 13M104 42l-5 13M146 42l-5 13M188 40l-5 13M230 42l-5 13M272 42l-5 13M310 40l-5 13"/></g>
+<path d="M0 68H22L64 210H296L338 68H360V236H0Z" fill="#8a7d63"/><path d="M0 68H22L25 78H0ZM338 68H360V78H335Z" fill="#6f8f6c"/>
+<path d="M26 80H334L320 124H40Z" fill="#c4e2e2"/><path d="M40 124H320L316 138H44Z" fill="#7fb3b7"/><path d="M44 138H316L302 186H58Z" fill="#2f7178"/><path d="M58 186H302L296 210H64Z" fill="#3b3a34"/>
+<g fill="none" stroke="#f0a58c" stroke-width="4" stroke-linecap="round"><path d="M206 180q7-10 17-5"/><path d="M232 179q7-10 17-5"/><path d="M258 180q7-10 17-5"/></g>
+<g stroke="#f0a58c" stroke-width="1.2" stroke-linecap="round"><path d="M223 175l9-4M249 174l9-4M275 175l9-4"/></g>`}
+  },
+
+  learn:{
+    title:'Fresh water floats on salty water',
+    text:['Rainwater is lighter than brackish water. Without wind or aeration, it can stay on top as a separate layer.',
+          'The boundary where salinity changes sharply is the halocline. Water below it is cut off from oxygen in the air.',
+          'This layering is called stratification.'],
+    diagram:'pond',
+    labels:[{x:180,y:108,t:'Rain layer: low salinity',c:'#17363a'},{x:180,y:137,t:'Halocline',c:'#10292c'},{x:180,y:161,t:'Salty bottom water',c:'#fff'},{x:180,y:203,t:'Sludge',c:'#fff'}],
+    source:['fao-pond','gsa-rain']
+  },
+
+  questions:[
+  { id:'q1', type:'compute', subject:'Aquaculture', topic:'Salinity and dilution', difficulty:'Moderate', source:['calc','chen'],
+    ask:'The pond held 1.0 m of water at 21 ppt. Rain added 0.20 m, and nothing overflowed. If the pond were fully mixed, what would the salinity be?',
+    hint:'Treat rain as 0 ppt.', unit:'ppt', answer:17.5, tol:0.1,
+    work:'S₂ = (21 × 1.0) ÷ (1.0 + 0.20) = 17.5 ppt',
+    why:'Rain adds water but almost no salt, so the same salt is spread over a deeper column.',
+    slips:[{v:16.8,no:'You took 20% off 21, but the volume grew to 1.2 times, so you divide by 1.2.'},
+           {v:10.5,no:'You averaged 21 and 0 equally, but there is five times more pond water than rain.'},
+           {v:25.2,no:'You multiplied by 1.2, which would mean rain made the pond saltier.'}],
+    no:'Keep the salt constant: old salinity × old depth must equal new salinity × new depth.',
+    gus:'Follow the salt, not the water. It’s still all in there.',
+    clue:'Mixed, the pond would be 17.5 ppt. But the meter reads 7 ppt at the surface and 21 ppt at the bottom.',
+    retry:{type:'compute',ask:'A pond is 0.80 m deep at 20 ppt. A storm adds 0.20 m of rain with no overflow. What salinity should you expect after complete mixing?',
+      unit:'ppt',answer:16,tol:0.1,work:'S₂ = (20 × 0.80) ÷ 1.00 = 16 ppt',
+      why:'The salt that filled 0.80 m now fills 1.00 m, so salinity falls by the ratio 0.80 to 1.00.',
+      slips:[{v:15,no:'You used rain ÷ old depth (25%), but the divisor must be the new total depth.'},{v:10,no:'A simple average ignores that there is four times more pond water than rain.'},{v:25,no:'You divided by the wrong depth, which made the pond saltier after rain.'}],
+      no:'Multiply the old salinity by the old depth, then divide by the new total depth.'}
+  },
+  { id:'q2', type:'label', subject:'Aquaculture', topic:'Pond dynamics: stratification', difficulty:'Moderate', source:['fao-pond','gsa-rain'],
+    ask:'Match each numbered zone to what is happening there.',
+    diagram:'pond',
+    pins:[{x:100,y:102,is:'Least dense water',no:'Zone 1 is the rain layer, which floats because it is the least dense.'},
+          {x:120,y:131,is:'Salinity changes sharply with depth',no:'Zone 2 is the halocline, the thin band where salinity jumps.'},
+          {x:130,y:162,is:'Oxygen is used but not replaced from the air',no:'Zone 3 is the bottom water, sealed off from the air by the layers above.'},
+          {x:150,y:198,is:'Main source of hydrogen sulfide',no:'Zone 4 is sludge, where low oxygen favors hydrogen sulfide.'}],
+    extra:['Densest water, sinking from rain'],
+    why:'Low salinity makes water less dense, so rain stays on top and the halocline limits mixing. Oxygen below is used up by animals and decay, most of all near the sludge.',
+    gus:'Start with what floats, then work down. The rest falls into place.',
+    clue:'The pond has split into layers. Bottom water is not being refreshed.',
+    retry:{type:'mc',ask:'You lower a probe. Salinity holds at 7 ppt down to 30 cm, jumps to 21 ppt within 10 cm, then stays steady. What did you find at the jump?',
+      options:[{t:'A thermocline, because salinity follows temperature',no:'A thermocline is defined by temperature, and this jump is in salinity.'},
+        {t:'A halocline that limits mixing between the layers',ok:true},
+        {t:'A turnover, because both layers are now mixing',no:'A mixed pond would show nearly the same salinity at every depth.'},
+        {t:'A mixed zone that carries oxygen downward',no:'A sharp jump means the layers are resisting mixing, so little oxygen passes down.'}],
+      why:'A sharp salinity change with depth is a halocline, and the density difference across it resists mixing.'}
+  },
+  { id:'q3', type:'mc', subject:'Aquaculture', topic:'Dissolved oxygen', difficulty:'Hard', source:['fao-pond','gsa-rain','boyd-do'],
+    ask:'At 5 AM, dissolved oxygen is 5.2 mg/L at the surface and 1.6 mg/L at the bottom. What best explains the low bottom reading?',
+    options:[{t:'Warm, salty water at the bottom is already saturated at about 1.6 mg/L',no:'Salt and warmth lower saturation only slightly: even 30 ppt water at 30 °C holds about 6.4 mg/L.'},
+      {t:'Phytoplankton photosynthesis used up the oxygen overnight',no:'Photosynthesis makes oxygen and stops in the dark; it is respiration that uses oxygen.'},
+      {t:'Respiration and decay used oxygen while the halocline blocked resupply',ok:true},
+      {t:'Rainwater sank and diluted the oxygen near the bottom',no:'Rain is less dense, so it stayed on top, and the bottom is still 21 ppt.'}],
+    why:'Animals, plankton and decaying matter use oxygen all night. With the layers separated, oxygen from the air cannot replace what the bottom loses.',
+    gus:'Ask two things: what uses oxygen, and what brings it back. At night, one keeps going.',
+    clue:'Bottom oxygen was 1.6 mg/L at 5 AM. The caretaker had tested only the surface.',
+    check:'Trigger levels differ by source: Boyd cites stress below 3 (or 3 to 4) mg/L, while SEAFDEC manuals give 4 or 5 ppm as the point to act. Use the value in your review material.',
+    retry:{type:'mc',ask:'The caretaker measured 5.2 mg/L at the surface and called the oxygen “fine.” What is wrong with that conclusion?',
+      options:[{t:'5.2 mg/L is already lethal to black tiger shrimp',no:'Published stress levels are lower, around 3 to 4 mg/L.'},
+        {t:'Surface oxygen is always the lowest in the pond at dawn',no:'The surface touches the air, so in a layered pond the bottom is usually lower.'},
+        {t:'Oxygen cannot be measured in low-salinity water',no:'It can be measured; the meter only needs the correct salinity setting.'},
+        {t:'It says nothing about the bottom water where the shrimp were',ok:true}],
+      why:'In a layered pond, surface oxygen does not reach the bottom, so you must test both depths.'}
+  },
+  { id:'q4', type:'mc', subject:'Aquaculture', topic:'Osmotic stress', difficulty:'Hard', source:['monodon-o2'],
+    ask:'In one study, black tiger shrimp moved suddenly from 25 ppt to 15 or 10 ppt used significantly more oxygen. What does this suggest for shrimp that meet the 7 ppt layer?',
+    options:[{t:'They use the remaining oxygen faster, just when supply is low',ok:true},
+      {t:'They have adapted, so the stress is already over',no:'Higher oxygen use is a sign that the body is working harder, not proof that it has adapted.'},
+      {t:'They need less oxygen because fresher water holds more of it',no:'How much oxygen water can hold is separate from how much a shrimp uses, and use went up.'},
+      {t:'Salinity change alone must have caused every death',no:'The study measured oxygen use; it does not show that salinity alone kills.'}],
+    why:'Coping with a sudden salinity change takes energy, and energy use needs oxygen. Demand rises while the pond’s supply is falling.',
+    gus:'More work means more breathing. Same for me, honestly.',
+    clue:'Survivors are weak and trapped: oxygen above at 7 ppt, normal salinity below with almost no oxygen.',
+    check:'This result comes from a study summary, not the full paper. Its tests stopped at 10 ppt, so applying it to 7 ppt is an inference.',
+    retry:{type:'mc',ask:'Two ponds both reach 2 mg/L oxygen at dawn. Pond A stayed at 20 ppt. Pond B fell suddenly from 25 to 10 ppt. Judging by shrimp oxygen use, which pond is likely to run out faster?',
+      options:[{t:'Pond A, because saltier water holds less oxygen',no:'Both ponds already hold the same 2 mg/L, so what matters now is how fast it is used.'},
+        {t:'Neither, because 2 mg/L is above the stress level',no:'2 mg/L is below the 3 to 4 mg/L where stress is reported.'},
+        {t:'Pond B, because the sudden drop raises oxygen use',ok:true},
+        {t:'Both equally, because the readings are equal',no:'Equal readings now do not mean equal use over the next hours.'}],
+      why:'A large, sudden salinity drop increased oxygen use in black tiger shrimp, so pond B’s oxygen should be used faster.'}
+  },
+  { id:'q5', type:'error', subject:'Aquatic Resources and Ecology', topic:'pH, ammonia and sulfide', difficulty:'Hard', source:['gsa-rain','boyd-nh3'],
+    ask:'One line in this pond log is wrong. Which one?',
+    options:[{t:'Rain is slightly acidic. Pond pH fell from 8.1 to 7.3.',no:'This line is sound: rain is slightly acidic, and drops of 0.3 to 1.5 are reported.'},
+      {t:'The plankton bloom crashed, and its decay raised oxygen demand.',no:'This line is sound: blooms often crash after heavy rain, and bacteria use oxygen to break them down.'},
+      {t:'Because pH fell, more of the ammonia became toxic NH₃.',ok:true},
+      {t:'Low pH and low oxygen make hydrogen sulfide in the sludge more dangerous.',no:'This line is sound: sulfide is more toxic to shrimp at low pH, and it forms where oxygen is absent.'}],
+    why:'It is reversed. When pH falls, ammonia shifts toward the less toxic NH₄⁺, so the NH₃ share goes down.',
+    gus:'Ammonia and sulfide lean opposite ways when pH moves. That pair is worth a page of its own.',
+    clue:'pH fell to 7.3, so ammonia is an unlikely main cause. Sulfide from the sludge may have added stress.',
+    retry:{type:'mc',ask:'Total ammonia stays the same while pond pH drops from 8.1 to 7.3. What changes?',
+      options:[{t:'The NH₃ share rises, and sulfide becomes less toxic',no:'This reverses both: high pH favors NH₃, and low pH favors toxic H₂S.'},
+        {t:'The NH₃ share falls, and sulfide becomes more toxic',ok:true},
+        {t:'Both NH₃ and sulfide become more toxic',no:'Only sulfide becomes more toxic at lower pH; NH₃ shifts to NH₄⁺.'},
+        {t:'Neither changes, because total ammonia is constant',no:'Total ammonia can stay constant while its NH₃ and NH₄⁺ shares change with pH.'}],
+      why:'Lower pH turns NH₃ into less toxic NH₄⁺, but it keeps more sulfide in its toxic H₂S form.'}
+  },
+  { id:'q6', type:'compute', subject:'Aquaculture', topic:'Temperature and feeding', difficulty:'Moderate', source:['gsa-rain'],
+    ask:'Water at the feeding trays cooled from 30 °C to 27 °C. The usual evening ration is 40 kg. If shrimp eat about 10% less of the usual ration for each 1 °C drop, how much would they eat?',
+    unit:'kg', answer:28, tol:0.1,
+    work:'Reduction = 3 × 10% = 30%.  40 × 0.70 = 28 kg',
+    why:'Shrimp eat less as water cools, so the 3 °C drop cuts intake by about 30% of the usual ration.',
+    slips:[{v:12,no:'12 kg is the part they leave, not the part they eat.'},{v:36,no:'You applied 10% once, but the water cooled by 3 degrees.'},{v:29.16,no:'You compounded the cuts, but this rule takes each 10% from the usual ration.'}],
+    no:'Find the temperature drop, multiply by 10%, then take that share away from 40 kg.',
+    gus:'Check what the question wants: eaten, or left over? I mix those up too.',
+    clue:'The caretaker gave the full 40 kg last night. About 12 kg was probably left to rot and use oxygen.',
+    check:'The 10% per °C rule comes from one industry article. Treat it as a rule of thumb, not an exam constant.',
+    retry:{type:'compute',ask:'A pond cools from 31 °C to 27 °C. The normal ration is 50 kg. Using the same rule (10% of the normal ration per 1 °C), what ration matches their appetite?',
+      unit:'kg',answer:30,tol:0.1,work:'Reduction = 4 × 10% = 40%.  50 × 0.60 = 30 kg',
+      why:'A 4 °C drop cuts appetite by about 40%, and feeding more than that leaves waste in the pond.',
+      slips:[{v:20,no:'20 kg is the amount to cut, not the amount to give.'},{v:45,no:'You applied 10% once, but the drop was 4 degrees.'},{v:32.8,no:'You compounded the cuts, but this rule takes each 10% from the normal ration.'}],
+      no:'Multiply the 4-degree drop by 10%, then subtract that share from 50 kg.'}
+  },
+  { id:'q7', type:'error', subject:'Aquaculture', topic:'Emergency pond management', difficulty:'Hard', source:['fao-pond','gsa-rain','boyd-lime','seafdec35'],
+    ask:'The team drafts an emergency plan for the stocked pond. Which step should be crossed out?',
+    options:[{t:'Release the fresh layer through the top of the gate.',no:'Keep this step: draining from the top removes rainwater and keeps the saltier water below.'},
+      {t:'Broadcast hydrated lime to bring pH back to 8.1 within the hour.',ok:true},
+      {t:'Aerate to mix the layers and raise bottom oxygen.',no:'Keep this step: bottom oxygen is 1.6 mg/L, and mixing brings oxygen down.'},
+      {t:'Stop feeding until oxygen and appetite recover.',no:'Keep this step: uneaten feed decays and uses more oxygen.'}],
+    why:'Hydrated lime can raise pH fast enough to kill shrimp in a stocked pond. They have already had one sudden change, and a pH swing above 0.5 in a day is considered harmful.',
+    gus:'Fast isn’t always kind. These shrimp have had enough sudden changes for one night.',
+    clue:'The safe first steps are oxygen, draining from the top, and no feed. pH correction comes later and slowly.',
+    check:'Sources differ on aerators. An older FAO manual says to pause paddlewheels during and just after strong rain because they stir up silt; newer industry advice relies on aeration to prevent an oxygen crash. In this case the rain has ended and oxygen is critical.',
+    retry:{type:'mc',ask:'Oxygen is stable again, but pH is still low in the stocked pond. Which plan is safest?',
+      options:[{t:'Burnt lime, because its heat will also warm the pond',no:'Burnt lime can raise pH dangerously, and warming a pond this way is a common belief, not a reason to use it.'},
+        {t:'Hydrated lime, enough to restore pH before noon',no:'A fast pH jump is a second shock and can kill stocked shrimp.'},
+        {t:'Full feeding, so the shrimp can rebuild first',no:'Feeding does not correct pH, and waste would lower oxygen again.'},
+        {t:'A measured dose of agricultural lime, then recheck pH',ok:true}],
+      why:'Agricultural lime acts gently, so it is far less likely to cause a sudden pH rise. Rechecking keeps the change gradual.'}
+  }],
+
+  conclude:{
+    diagnosis:{ask:'What killed the shrimp?',options:[
+      {t:'The salinity drop alone',no:'The dead shrimp lay in bottom water that was still 21 ppt, so salinity alone does not fit.'},
+      {t:'Ammonia poisoning after the pH change',no:'pH fell, which lowers the toxic NH₃ share, so the clues point away from ammonia.'},
+      {t:'Low oxygen in the bottom water, plus sudden stress',ok:true},
+      {t:'A white spot disease outbreak',no:'Outbreaks can follow heavy rain, but no clue here shows disease signs, and 1.6 mg/L oxygen already explains the deaths.'}]},
+    fix:{ask:'What should the team do first?',options:[
+      {t:'Aerate, drain the fresh top layer, and stop feeding',ok:true},
+      {t:'Drain from the bottom gate and keep the rainwater',no:'This removes the salty water and leaves shrimp with the 7 ppt layer.',result:'Salinity keeps falling, and more shrimp weaken by noon.'},
+      {t:'Wait for sunlight to restore the oxygen',no:'The bloom has crashed and the layers are still in place, so sunlight cannot quickly help the bottom.',result:'By mid-morning the bottom is still low in oxygen, and losses continue.'},
+      {t:'Add hydrated lime and feed as usual',no:'This adds a pH shock and more decaying feed while oxygen is still critical.',result:'pH jumps, leftover feed decays, and losses continue.'}]},
+    why:'The rain layer sealed the bottom. Respiration, dead plankton and leftover feed used up the oxygen there, while sudden changes in salinity, temperature and pH raised the stress.',
+    good:'The fresh layer drains and the layers mix. Bottom oxygen climbs, and the surviving shrimp settle.',
+    gusMiss:'Close the gate on that idea for now. The clues can still get us there.',
+    gusEnd:'The answer was below the surface all along. I’m putting this one in the notebook.'
+  },
+
+  recap:{
+    idea:'Heavy rain can seal a pond. Test the surface and the bottom, because shrimp live at the bottom.',
+    chain:['Rain forms a light, low-salinity layer on top.','The halocline blocks mixing with the bottom.','Respiration, dead plankton and waste feed use up bottom oxygen.','Sudden salinity, temperature and pH changes add stress.','Weak shrimp meet very low oxygen and die.'],
+    act:['Measure oxygen, salinity, temperature and pH at both depths.','Aerate when oxygen is low.','Drain the fresh layer from the top; replace with suitable salty water gradually.','Stop or cut feed until appetite returns.','Correct pH slowly, only after oxygen is stable.','If deaths continue, send samples for disease testing.'],
+    numbers:[['Optimum salinity, black tiger shrimp','15 to 25 ppt','chen'],['Optimum pond pH','8.0 to 8.5','chen'],['Oxygen stress, shrimp','below about 3 mg/L','boyd-do'],['pH change after rain','drop of 0.3 to 1.5','gsa-rain'],['Harmful pH swing','above 0.5 per day','seafdec35']],
+    formula:'New salinity = (old salinity × old depth) ÷ new depth',
+    checks:['Sources were read as search excerpts and abstracts, not full documents. Confirm figures and page numbers before citing them.',
+      'Oxygen action level: 3, 4 or 5 mg/L depending on the source.',
+      'Optimum salinity: older sources give 15 to 25 ppt; a 2025 SEAFDEC manual gives 10 to 25 ppt.',
+      'Optimum pH: Chen (1985) gives 8.0 to 8.5; a SEAFDEC manual gives 7.5 to 8.5.',
+      'Whether to run paddlewheels during rain: FAO and industry advice differ.',
+      'Feed drop of 10% per °C: one industry article only.',
+      'Liming during culture: SEAFDEC suggests 150 to 300 kg/ha of agricultural or dolomitic lime, but Boyd questions how well lime works and dissolves in shrimp ponds.',
+      'Oxygen use after a salinity drop: taken from a study summary.',
+      '“Gusao” as the local name for flathead mullet: only “gisaw” was found in the lists searched.',
+      'Difficulty ratings are the author’s estimate, not from PRC.']
+  },
+
+  sources:{
+    'calc':{t:'Salt-balance calculation; the numbers are made up for this case'},
+    'chen':{t:'Chen (1985), Water quality criteria for farming the grass shrimp, Penaeus monodon',u:'https://repository.seafdec.org.ph/handle/10862/894'},
+    'fao-pond':{t:'FAO, Manual on Pond Culture of Penaeid Shrimp, and related FAO shrimp manuals',u:'https://www.fao.org/4/ac006e/AC006E00.htm'},
+    'gsa-rain':{t:'Buike, Rainy season effects on shrimp grow-out ponds, Responsible Seafood Advocate',u:'https://www.globalseafood.org/advocate/rainy-season-effects-on-shrimp-grow-out-ponds/'},
+    'boyd-do':{t:'Dissolved oxygen articles, Responsible Seafood Advocate',u:'https://www.globalseafood.org/advocate/dissolved-oxygen-dynamics/'},
+    'boyd-nh3':{t:'Water quality standards: Total Ammonia Nitrogen, Responsible Seafood Advocate',u:'https://www.globalseafood.org/advocate/water-quality-standards-total-ammonia-nitrogen/'},
+    'boyd-lime':{t:'Boyd, on lime in aquaculture, Responsible Seafood Advocate',u:'https://www.globalseafood.org/advocate/lime-aquaculture/'},
+    'monodon-o2':{t:'Effect of salinity on the oxygen consumption rate and asphyxiation point of Penaeus monodon (2020)',u:'https://www.sciengine.com/MF/doi/10.3724/SP.J.1004-2490.2020.0405'},
+    'seafdec35':{t:'Baliao & Tookwinas (2002), Best management practices for a mangrove-friendly shrimp farming, SEAFDEC AEM 35',u:'https://repository.seafdec.org.ph/handle/10862/2146'}
+  }
+}
+/* , { next case goes here } */
+];
+</script>
+
+<!-- ===================== GAME CODE. No case content below. ===================== -->
+<script>
+{
+const KEY='gus-field-notebook', app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const obj=o=>o&&typeof o=='object'&&!Array.isArray(o)?o:{};
+
+/* ---------- saving: falls back to memory if the device refuses ---------- */
+let canSave=true, db={runs:{},notes:{}};
+try{const d=obj(JSON.parse(localStorage.getItem(KEY)));db={runs:obj(d.runs),notes:obj(d.notes)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));canSave=true}catch(e){canSave=false}};
+save();
+
+/* ---------- case checks: a bad case lists its problems instead of crashing ---------- */
+function problems(c){
+  const p=[], S=obj(c.sources), D=obj(c.diagrams);
+  const opts=(o,w)=>{if(!Array.isArray(o)||o.length<2)return p.push(w+': needs options');
+    if(o.filter(x=>x.ok).length!=1)p.push(w+': needs exactly one ok:true');
+    o.forEach((x,i)=>{if(!x.ok&&!x.no)p.push(w+': option '+(i+1)+' has no explanation')})};
+  const one=(q,w)=>{if(!q.ask||!q.why)p.push(w+': needs ask and why');
+    if(q.type=='mc'||q.type=='error')opts(q.options,w);
+    else if(q.type=='compute'){if(typeof q.answer!='number'||!q.unit||!q.work||!q.no)p.push(w+': needs answer, unit, work and no')}
+    else if(q.type=='label'){if(!D[q.diagram]||!Array.isArray(q.pins)||q.pins.some(x=>!x.is||!x.no))p.push(w+': needs diagram and complete pins')}
+    else p.push(w+': unknown type '+q.type)};
+  for(const k of['id','title','arrive','learn','questions','conclude','recap'])if(!c[k])p.push('missing '+k);
+  if(p.length)return p;
+  for(const k of['arrive','learn'])if(c[k].diagram&&!D[c[k].diagram])p.push(k+': unknown diagram');
+  const ids=new Set;
+  c.questions.forEach((q,i)=>{const w='question '+(i+1);
+    if(ids.has(q.id))p.push(w+': repeated id');ids.add(q.id);
+    for(const k of['id','subject','topic','difficulty','source','clue','gus','retry'])if(!q[k])p.push(w+': missing '+k);
+    if(Array.isArray(q.source))q.source.forEach(s=>S[s]||p.push(w+': unknown source '+s));else p.push(w+': source must be a list');
+    one(q,w);if(q.retry)one(q.retry,w+' retry')});
+  for(const k of['diagnosis','fix'])c.conclude[k]?opts(c.conclude[k].options,k):p.push('conclude: missing '+k);
+  return p;
+}
+const seen=new Set;
+const ready=CASES.map(c=>{const bad=problems(c);if(seen.has(c.id))bad.push('repeated case id');seen.add(c.id);return{c,bad}});
+
+/* ---------- drawing ---------- */
+const GUS=`<path d="M196 62C214 50 226 36 238 30 232 48 230 58 232 66 230 76 233 88 240 104 226 98 212 84 196 74Z" fill="#6d9a9c"/>
+<path d="M84 36C92 20 104 16 112 18L116 38Z" fill="#7fa9aa"/><path d="M146 42C152 28 162 26 170 28L172 48Z" fill="#7fa9aa"/>
+<path d="M14 66C22 50 44 40 76 36 124 30 170 44 204 62V76C170 96 118 108 74 100 42 95 20 84 14 66Z" fill="#8fb6b5"/>
+<path d="M16 72C28 90 50 98 76 100 120 106 170 96 204 76 160 84 100 88 60 82 40 80 26 78 16 72Z" fill="#e3efea"/>
+<g fill="none" stroke="#6d9a9c" stroke-width="2.4" stroke-linecap="round"><path d="M84 50C120 44 160 50 190 62M82 61C120 56 156 61 188 68M84 72C116 69 150 71 180 74"/></g>
+<path d="M68 42C78 56 78 80 66 96" fill="none" stroke="#5f8b8d" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M88 78C104 76 116 84 120 94 106 98 92 92 88 78Z" fill="#6d9a9c"/>
+<circle cx="42" cy="60" r="8.5" fill="#fff"/><circle cx="40" cy="60" r="4.8" fill="#17363a"/><circle cx="38.4" cy="58" r="1.6" fill="#fff"/>
+<path d="M17 71C24 77 32 78 38 75" fill="none" stroke="#3d6468" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M36 46C36 26 52 18 66 20 80 22 86 32 86 40Z" fill="#d9b36c"/><path d="M22 51C42 40 72 36 98 40 98 45 92 46 86 46 64 45 44 49 28 56 23 57 20 54 22 51Z" fill="#c49a50"/><path d="M36 46C52 41 70 39 86 40V35C68 33 50 36 37 41Z" fill="#1f5a60"/>`;
+const gusSvg=`<svg viewBox="8 12 236 100" aria-hidden="true">${GUS}</svg>`;
+const gusSays=t=>t?`<div class="gus">${gusSvg}<p><strong>Gus:</strong> ${esc(t)}</p></div>`:'';
+function fig(c,name,{labels=[],pins=[],active=-1}={}){
+  const d=c.diagrams[name];
+  return `<figure class="fig"><svg viewBox="0 0 ${d.w} ${d.h}" role="img" aria-label="${esc(d.alt)}${labels.length?' Labels, top to bottom: '+esc(labels.map(l=>l.t).join('; ')):''}">${d.art}
+  ${labels.map(l=>`<text x="${l.x}" y="${l.y}" text-anchor="middle" fill="${l.c||'#17363a'}">${esc(l.t)}</text>`).join('')}
+  ${pins.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="12" fill="${i==active?'#b0533a':'#fff'}" stroke="#17363a" stroke-width="1.5"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" fill="${i==active?'#fff':'#17363a'}">${i+1}</text>`).join('')}</svg></figure>`;
+}
+
+/* ---------- state ---------- */
+let cur=null, run=null;            // current case, its saved run
+const STAGES=['arrive','learn','ask','retry','diagnosis','fix','result','recap'];
+const fresh=c=>({rev:c.rev,seed:1+Math.floor(Math.random()*1e6),stage:'arrive',i:0,missed:[],clues:[],a:null,done:false,dx:null,fix:null,tries:0});
+function valid(r,c){
+  r=obj(r);const has=id=>c.questions.some(q=>q.id==id);
+  if(r.rev!==c.rev||!STAGES.includes(r.stage)||!Array.isArray(r.missed)||!Array.isArray(r.clues)||!r.missed.every(has)||!r.clues.every(has)||!Number.isInteger(r.i)||r.i<0)return false;
+  if(r.stage=='ask'&&r.i>=c.questions.length||r.stage=='retry'&&r.i>=r.missed.length)return false;
+  if(r.stage=='result'&&!(c.conclude.diagnosis.options[r.dx]&&c.conclude.fix.options[r.fix]))return false;
+  return true;
+}
+function mix(list,salt){            // same order every time within one run
+  const a=list.slice();let s=(run.seed*31+[...salt].reduce((n,ch)=>n*33+ch.charCodeAt(0)|0,7))>>>0;
+  for(let i=a.length-1;i>0;i--){s=(Math.imul(s,1664525)+1013904223)>>>0;const j=Math.floor(s/4294967296*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+const letters='ABCDEFGH';
+const question=()=>run.stage=='retry'?cur.questions.find(q=>q.id==run.missed[run.i]):cur.questions[run.i];
+const asked=()=>{const q=question();return run.stage=='retry'?q.retry:q};
+const parse=s=>{s=String(s??'').trim().replace(',','.');return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const near=(a,b,t)=>Math.abs(a-b)<=t+1e-9;
+function grade(q,a){                // returns {ok, no}
+  if(q.type=='compute'){const v=parse(a);if(near(v,q.answer,q.tol||0))return{ok:true};
+    const s=(q.slips||[]).find(s=>near(v,s.v,.05));return{ok:false,no:s?s.no:q.no}}
+  if(q.type=='label'){const bad=q.pins.find((p,i)=>a[i]!=p.is);return bad?{ok:false,no:bad.no}:{ok:true}}
+  const o=q.options[a];return{ok:!!o.ok,no:o.no};
+}
+const answered=(q,a)=>q.type=='compute'?!isNaN(parse(a)):q.type=='label'?Array.isArray(a)&&q.pins.every((_,i)=>a[i]):a!=null&&!!q.options[a];
+
+/* ---------- screens ---------- */
+function show(html,keep){
+  app.innerHTML=html;
+  if(keep)return;
+  scrollTo(0,0);const h=app.querySelector('[data-h]');if(h)h.focus({preventScroll:true});
+}
+const note=()=>canSave?'':'<p class="small">Progress can’t be saved on this device right now. You can still play, but keep this page open.</p>';
+const H=t=>`<h1 tabindex="-1" data-h>${esc(t)}</h1>`;
+
+function home(){
+  cur=run=null;
+  const notes=ready.filter(x=>!x.bad.length&&db.notes[x.c.id]);
+  show(`<div class="cover"><div><h1 tabindex="-1" data-h>Gus’s Field Notebook</h1><p>Solve a field case. Review for the fisheries board exam one concept at a time.</p>
+  <svg viewBox="0 0 360 170" role="img" aria-label="Gus, a young mullet in a straw hat, swimming in calm water">
+  <rect y="22" width="360" height="148" rx="10" fill="#3d7d82"/><path d="M0 34C40 24 80 24 120 32S210 42 250 32 330 24 360 32V22a10 10 0 0 0-10-10H10A10 10 0 0 0 0 22Z" fill="#a9cfcf"/>
+  <path d="M0 146C60 128 120 140 180 148S300 158 360 138V160a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10Z" fill="#2b5f63"/>
+  <g fill="none" stroke="#5f9f97" stroke-width="5" stroke-linecap="round"><path d="M34 156C28 138 42 128 34 108M50 158C46 146 58 138 52 124M322 152C316 134 330 124 322 104M306 156C302 144 312 138 308 126"/></g>
+  <g fill="none" stroke="#a9cfcf" stroke-width="2"><circle cx="62" cy="74" r="5"/><circle cx="50" cy="56" r="3.5"/></g>
+  <g transform="translate(64 30)">${GUS}</g></svg></div></div>
+  <main class="stack">${note()}<h2>Cases</h2>
+  ${ready.map(({c,bad},i)=>{
+    if(bad.length)return `<section class="card"><h3>${esc(c.title||'Untitled case')}</h3><p>This case needs fixing before it can open:</p><ul>${bad.map(b=>`<li>${esc(b)}</li>`).join('')}</ul></section>`;
+    const r=db.runs[c.id],mid=valid(r,c)&&r.stage!='recap'&&r.stage!='arrive';
+    return `<section class="card"><p class="small">${esc(c.subject)}</p><h3>${esc(c.title)}</h3><p>${esc(c.blurb||'')}</p>
+    <button class="go" data-do="open" data-i="${i}">${mid?'Continue case':db.notes[c.id]?'Play again':'Open case'}</button>
+    ${mid?`<button class="plain" data-do="restart" data-i="${i}">Start this case over</button>`:''}</section>`}).join('')}
+  <h2>Notebook</h2>
+  ${notes.length?notes.map(({c})=>`<button data-do="note" data-i="${CASES.indexOf(c)}"><strong>${esc(c.title)}</strong><br><span class="small">Solved ${esc(db.notes[c.id].date||'')}</span></button>`).join(''):'<p class="small">Finished cases are saved here as one-page notes.</p>'}
+  </main>`);
+}
+
+function frame(body,keep){
+  const n=cur.questions.length,m=run.missed.length,total=n+m+5;
+  const at={arrive:0,learn:1,ask:2+run.i+(run.done?1:0),retry:2+n+run.i+(run.done?1:0),diagnosis:2+n+m,fix:3+n+m,result:4+n+m,recap:total}[run.stage];
+  const where={arrive:'Arrive',learn:'Learn',ask:`Question ${run.i+1} of ${n}`,retry:`Second look ${run.i+1} of ${m}`,diagnosis:'Conclude',fix:'Conclude',result:'Result',recap:'Recap'}[run.stage];
+  show(`<header><div><div class="row"><button class="plain" data-do="home">Notebook</button><span class="small">${where}</span></div>
+  <div class="bar" role="progressbar" aria-label="Case progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${at}"><i style="width:${at/total*100}%"></i></div></div></header>
+  <main class="stack">${note()}${body}</main>`,keep);
+}
+const clues=open=>`<details class="clues"${open?' open':''}><summary>Clues: ${run.clues.length} of ${cur.questions.length}</summary><ol>${cur.questions.map(q=>run.clues.includes(q.id)?`<li>${esc(q.clue)}</li>`:'<li class="off">Not found yet</li>').join('')}</ol></details>`;
+const options=(list,salt,picked,done,isError)=>`<div class="opts">${(isError?list.map((o,i)=>i):mix(list.map((o,i)=>i),salt)).map((i,k)=>{
+  const o=list[i],cls=done?(o.ok?' right':i===picked?' wrong':''):'';
+  return `<button class="opt${cls}" data-do="pick" data-v="${i}" aria-pressed="${i===picked}"${done?' disabled':''}><b>${letters[k]}</b><span>${esc(o.t)}</span>${cls==' right'?`<em>${isError?'This is the error':'Correct answer'}</em>`:cls?'<em>Your choice</em>':''}</button>`}).join('')}</div>`;
+
+let slot=0;                         // active blank in a label question
+function draw(keep){
+  save();const c=cur,s=run.stage;
+  if(s=='arrive')return frame(`<article class="sheet">${H(c.title)}${c.arrive.diagram?fig(c,c.arrive.diagram):''}<div>${c.arrive.text.map(t=>`<p>${esc(t)}</p>`).join('')}</div>${gusSays(c.arrive.gus)}<button class="go" data-do="next">Start the case</button></article>`);
+  if(s=='learn')return frame(`<article class="sheet"><p class="small">Key concept</p>${H(c.learn.title)}${fig(c,c.learn.diagram,{labels:c.learn.labels})}${c.learn.text.map(t=>`<p>${esc(t)}</p>`).join('')}<button class="go" data-do="next">Investigate</button></article>`);
+  if(s=='ask'||s=='retry'){
+    const base=question(),q=asked(),a=run.a,done=run.done,g=done?grade(q,a):null,salt=base.id+s;
+    let body;
+    if(q.type=='compute')body=`<div><label for="num" class="small">Your answer</label><div class="num"><input id="num" inputmode="decimal" autocomplete="off" value="${esc(a??'')}"${done?' disabled':''}><span>${esc(q.unit)}</span></div></div>`;
+    else if(q.type=='label'){
+      const v=Array.isArray(a)?a:[];
+      body=fig(c,q.diagram,{pins:q.pins,active:done?-1:slot})+`<div class="opts">${q.pins.map((p,i)=>`<button class="opt${done?(v[i]==p.is?' right':' wrong'):''}" data-do="slot" data-v="${i}" aria-pressed="${!done&&i==slot}"${done?' disabled':''}><b>${i+1}</b><span>${v[i]?esc(v[i]):'Tap, then choose a label'}</span>${done&&v[i]!=p.is?`<em>Correct: ${esc(p.is)}</em>`:''}</button>`).join('')}</div>`
+      +(done?'':`<div class="bank"><p class="small">Labels for zone ${slot+1}. One label is extra.</p>${mix(q.pins.map(p=>p.is).concat(q.extra||[]),salt).map(t=>`<button data-do="tag" data-v="${esc(t)}"${v.includes(t)?' disabled':''}>${esc(t)}</button>`).join('')}</div>`).replace('One label is extra.',q.extra?.length==1?'One label is extra.':q.extra?.length?'Some labels are extra.':'');
+    }else body=options(q.options,salt,a,done,q.type=='error');
+    const last=s=='retry'?run.i==run.missed.length-1:run.i==c.questions.length-1&&!run.missed.length;
+    const clueNow=run.clues.includes(base.id);
+    return frame(`<article class="sheet">${s=='retry'?'<p class="small">Same idea, asked another way</p>':''}<h1 tabindex="-1" data-h style="font-size:22px">${esc(q.ask)}</h1>${q.hint?`<p class="small">${esc(q.hint)}</p>`:''}${body}
+    <p role="alert" id="msg"></p>
+    ${done?`<section class="fb${g.ok?'':' miss'}"><h2 tabindex="-1" id="fb">${g.ok?'Correct':'Not quite'}</h2>${q.work?`<p class="work">${esc(q.work)}</p>`:''}<p>${esc(q.why)}${g.ok?'':' '+esc(g.no)}</p>
+      ${clueNow?`<p class="clue"><strong>Clue:</strong> ${esc(base.clue)}</p>`:'<p class="small">This idea will return once before the conclusion. The clue comes with it.</p>'}</section>
+      ${g.ok?'':gusSays(base.gus)}
+      ${base.check?`<p class="chk"><strong>NEEDS CHECKING:</strong> ${esc(base.check)}</p>`:''}
+      <p class="small">${esc(base.subject)} · ${esc(base.topic)} · ${esc(base.difficulty)}<br>Source: ${base.source.map(k=>esc(c.sources[k].t)).join('; ')}</p>
+      <button class="go" data-do="next">${last?'Go to the conclusion':s=='ask'&&run.i==c.questions.length-1?'Take a second look':'Next question'}</button>`
+    :`<button class="go" data-do="check">Check answer</button>`}
+    ${clues()}</article>`,keep);
+  }
+  if(s=='diagnosis'||s=='fix'){
+    const k=c.conclude[s],v=s=='fix'?run.fix:run.dx;
+    return frame(`<article class="sheet">${H(k.ask)}${s=='diagnosis'?clues(true):`<p class="small">Your diagnosis: ${esc(c.conclude.diagnosis.options[run.dx].t)}</p>`}${options(k.options,s,v,false)}<p role="alert" id="msg"></p><button class="go" data-do="settle">${s=='fix'?'See what happens':'Set the diagnosis'}</button>${s=='fix'?clues():''}</article>`,keep);
+  }
+  if(s=='result'){
+    const D=c.conclude.diagnosis.options,F=c.conclude.fix.options,d=D[run.dx],f=F[run.fix],ok=d.ok&&f.ok,end=ok||run.tries>1;
+    const line=(name,o,list)=>`<section class="fb${o.ok?'':' miss'}"><h2>${name}: ${o.ok?'right':'not this one'}</h2><p><strong>${esc(o.t)}.</strong>${o.ok?'':' '+esc(o.no)}</p>${!o.ok&&run.tries>1?`<p><strong>Answer:</strong> ${esc(list.find(x=>x.ok).t)}.</p>`:''}</section>`;
+    return frame(`<article class="sheet">${H(ok?'Case solved':end?'What really happened':'The case is still open')}<p>${esc(f.ok?c.conclude.good:f.result||f.no)}</p>${line('Diagnosis',d,D)}${line('Fix',f,F)}
+    ${end?`<p>${esc(c.conclude.why)}</p>`:''}${end&&!f.ok?`<p><strong>With the right fix:</strong> ${esc(c.conclude.good)}</p>`:''}${end?'':gusSays(c.conclude.gusMiss)}
+    ${end?'<button class="go" data-do="finish">Write the notebook page</button>':'<button class="go" data-do="again">Look again</button>'}</article>`);
+  }
+  if(s=='recap')return page(true);
+}
+function page(end){
+  const c=cur,r=c.recap,n=db.notes[c.id]||{},missed=c.questions.filter(q=>(n.missed||[]).includes(q.id));
+  const used=Object.keys(c.sources).filter(k=>c.sources[k].u);
+  const html=`<article class="sheet">${H(c.title)}<p class="small">${esc(c.subject)} · Solved ${esc(n.date||'')} · ${c.questions.length-missed.length} of ${c.questions.length} on the first try</p>
+  <p><strong>${esc(r.idea)}</strong></p>${end?gusSays(c.conclude.gusEnd):''}
+  <h2>What happened</h2><ol>${r.chain.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+  <h2>What to do</h2><ol>${r.act.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+  <h2>Numbers to know</h2><table><tbody>${r.numbers.map(x=>`<tr><td>${esc(x[0])}</td><td><strong>${esc(x[1])}</strong></td></tr>`).join('')}</tbody></table>
+  ${r.formula?`<p class="work">${esc(r.formula)}</p>`:''}
+  ${missed.length?`<h2>Review again</h2><ul>${missed.map(q=>`<li>${esc(q.topic)}</li>`).join('')}</ul>`:''}
+  <details><summary>NEEDS CHECKING: ${r.checks.length} items</summary><ul>${r.checks.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+  <details><summary>Sources</summary><ul>${used.map(k=>`<li><a href="${esc(c.sources[k].u)}" target="_blank" rel="noopener">${esc(c.sources[k].t)}</a></li>`).join('')}</ul></details>
+  <button class="go" data-do="home">Back to Notebook</button></article>`;
+  if(end)frame(html);
+  else show(`<header><div class="row"><button class="plain" data-do="home">Notebook</button></div></header><main class="stack">${html}</main>`);
+}
+
+/* ---------- actions ---------- */
+const say=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
+const refocus=sel=>{const e=app.querySelector(sel);if(e)e.focus({preventScroll:true})};
+function goTo(stage,i=0){Object.assign(run,{stage,i,a:null,done:false});slot=0;draw()}
+const act={
+  home(){home()},
+  open(b){cur=CASES[b.dataset.i];const r=db.runs[cur.id];run=db.runs[cur.id]=valid(r,cur)&&r.stage!='recap'?r:fresh(cur);slot=0;draw()},
+  restart(b){delete db.runs[CASES[b.dataset.i].id];act.open(b)},
+  note(b){cur=CASES[b.dataset.i];page(false)},
+  pick(b){const v=+b.dataset.v;if(run.stage=='diagnosis')run.dx=v;else if(run.stage=='fix')run.fix=v;else run.a=v;draw(true);refocus(`[data-do=pick][data-v="${v}"]`)},
+  slot(b){slot=+b.dataset.v;draw(true);refocus(`[data-do=slot][data-v="${slot}"]`)},
+  tag(b){const q=asked(),v=Array.isArray(run.a)?run.a:q.pins.map(()=>null);v[slot]=b.dataset.v;run.a=v;const e=v.findIndex(x=>!x);if(e>=0)slot=e;draw(true);refocus(e>=0?`[data-do=slot][data-v="${slot}"]`:'[data-do=check]')},
+  check(){
+    const q=asked(),b=question();
+    if(!answered(q,run.a))return say(q.type=='compute'?'Enter a number first.':q.type=='label'?'Fill every zone first.':'Choose an answer first.');
+    const ok=grade(q,run.a).ok;run.done=true;
+    if(ok||run.stage=='retry'){if(!run.clues.includes(b.id))run.clues.push(b.id)}
+    else if(!run.missed.includes(b.id))run.missed.push(b.id);
+    draw(true);const f=document.getElementById('fb');f.focus({preventScroll:true});f.scrollIntoView({block:'center'});
+  },
+  next(){
+    const s=run.stage,n=cur.questions.length;
+    if(s=='arrive')goTo('learn');else if(s=='learn')goTo('ask');
+    else if(s=='ask')run.i+1<n?goTo('ask',run.i+1):goTo(run.missed.length?'retry':'diagnosis');
+    else run.i+1<run.missed.length?goTo('retry',run.i+1):goTo('diagnosis');
+  },
+  settle(){
+    const v=run.stage=='fix'?run.fix:run.dx;if(v==null)return say('Choose one first.');
+    if(run.stage=='diagnosis'){const F=cur.conclude.fix.options[run.fix];if(F&&F.ok){run.tries++;goTo('result')}else goTo('fix')}
+    else{run.tries++;goTo('result')}
+  },
+  again(){const d=cur.conclude.diagnosis.options[run.dx],f=cur.conclude.fix.options[run.fix];if(!f.ok)run.fix=null;if(!d.ok){run.dx=null;goTo('diagnosis')}else goTo('fix')},
+  finish(){const t=new Date;db.notes[cur.id]={date:t.toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'}),missed:run.missed.slice()};goTo('recap')}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)act[b.dataset.do](b)});
+app.addEventListener('input',e=>{if(e.target.id=='num'){run.a=e.target.value;save()}});
+app.addEventListener('keydown',e=>{if(e.target.id=='num'&&e.key=='Enter')act.check()});
+home();
+}
+</script>
+</body>
+</html>
