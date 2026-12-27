@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gus's Field Notebook</title>
-<meta name="claude:search" content="A calm, case-based study game for the Philippine Fisheries Professional Licensure Exam. The player joins Gus, a young mullet and field trainee, answers seven questions to collect clues, then picks a diagnosis and a fix. Quiet blue-green notebook look with labeled pond diagrams. Also: fisheries board exam reviewer, aquaculture quiz, shrimp pond mystery.">
+<meta name="claude:search" content="A calm, case-based study game for the Philippine Fisheries Professional Licensure Exam. The player swims Gus, a young mullet and field trainee, around a shrimp pond with live water readings, answers seven questions at places in the pond, picks a diagnosis, then carries out the fix. Quiet blue-green notebook look. Also: fisheries board exam reviewer, aquaculture quiz, shrimp pond mystery.">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#dfecea,#0f2224);--page:light-dark(#fbfdfc,#17302f);--ink:light-dark(#17363a,#e2efec);--soft:light-dark(#4b696b,#a3bdba);
@@ -34,6 +34,15 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .cover p{margin-top:10px;color:#cfe4e0;max-width:32em}
 .cover svg{display:block;width:100%;margin-top:14px}
 
+/* field */
+.scene{display:block;width:100%;height:clamp(250px,50vh,460px);border-radius:14px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;background:#34757b}
+.scene:focus-visible{outline:3px solid var(--noline);outline-offset:2px}
+.scene text{font:700 17px var(--sans);text-anchor:middle}
+.field{display:grid;gap:10px}
+main:has(.field){padding-top:12px}
+.meter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.meter div{min-height:98px;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:14px;color:var(--soft);line-height:1.3}
+.meter b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}.meter .low{background:var(--no);border-color:var(--noline);color:var(--ink)}
 /* case */
 header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
 header>div{max-width:640px;margin:auto;padding:4px 18px 10px}
@@ -86,12 +95,15 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
  Every question needs: id, subject, topic, difficulty, source:[ids], clue, gus, why
  and a retry:{...} (any type) that asks the same idea in different words.
  Optional check:'...' prints a NEEDS CHECKING note after the answer.
+ Optional field:{...} turns the questions into places the player swims to. It needs
+ world size, bounds, before/after water, reads, and one station per question.
+ Leave field out and the questions simply run in order.
  If something is missing, the case shows a list of what to fix.
 ====================================================================== -->
 <script>
 const CASES = [
 {
-  id:'aqua-rain-shrimp', rev:1,
+  id:'aqua-rain-shrimp', rev:2,
   subject:'Aquaculture',
   title:'Why did the shrimp die after heavy rain?',
   blurb:'A black tiger shrimp pond, one night of rain, and a morning of losses.',
@@ -123,6 +135,52 @@ const CASES = [
     diagram:'pond',
     labels:[{x:180,y:108,t:'Rain layer: low salinity',c:'#17363a'},{x:180,y:137,t:'Halocline',c:'#10292c'},{x:180,y:161,t:'Salty bottom water',c:'#fff'},{x:180,y:203,t:'Sludge',c:'#fff'}],
     source:['fao-pond','gsa-rain']
+  },
+
+  /* The place the player swims through. Units are drawing units; perMeter converts to depth. */
+  field:{
+    w:1100,h:470,perMeter:250,start:{x:250,y:165},
+    bounds:{y1:90,y2:410,left:[60,130],right:[1030,1030]},
+    title:'Search the pond',
+    hint:'Tap or drag in the water to swim. Arrow keys work too.',
+    reads:[{k:'sal',t:'Salinity',u:'ppt',d:1},{k:'do',t:'Oxygen',u:'mg/L',d:1,low:3},{k:'temp',t:'Temp',u:'°C',d:1}],
+    back:`<rect width="1100" height="470" fill="#d9dfd6"/><rect y="62" width="1100" height="60" fill="#ecd6c1"/><circle cx="820" cy="78" r="26" fill="#f6e9d2"/>
+<g fill="#b4c5c4"><ellipse cx="180" cy="26" rx="120" ry="17"/><ellipse cx="270" cy="36" rx="90" ry="13"/><ellipse cx="620" cy="22" rx="130" ry="15"/><ellipse cx="980" cy="30" rx="110" ry="15"/></g>
+<path d="M0 112V88Q40 70 80 86T170 82 260 88 350 78 450 88 540 80 640 88 740 80 850 88 950 78 1100 86V112Z" fill="#8fae9f"/>`,
+    front:`<path d="M0 90H60L130 410V470H0Z" fill="#8a7a5e"/><path d="M0 84H58L62 98H0Z" fill="#6f8f6c"/><path d="M1060 84H1100V470H1060Z" fill="#8a7a5e"/><path d="M1058 80H1100V94H1058Z" fill="#6f8f6c"/>
+<path d="M118 410H1062V470H0V440H118Z" fill="#6d6048"/><path d="M130 410Q300 398 480 406T800 400 1060 408V436H136Z" fill="#35342f"/>
+<g><path d="M22 86V58h10v28ZM36 86V58h10v28Z" fill="#3f5560"/><path d="M18 60V32q16-10 32 0v28Z" fill="#c96f55"/><circle cx="34" cy="16" r="10" fill="#b98560"/><path d="M16 14Q34-6 52 14Z" fill="#d9b36c"/><path d="M48 38L78 62" stroke="#b98560" stroke-width="7" stroke-linecap="round"/><path d="M80 58V150" stroke="#33484b" stroke-width="3"/><rect x="72" y="46" width="17" height="24" rx="3" fill="#f3f6f4" stroke="#33484b" stroke-width="2"/><rect x="75" y="50" width="11" height="8" fill="#8fbf9f"/></g>
+<g><path d="M330 84H342V408H330Z" fill="#e9e3cf"/><path d="M330 135h12M330 160h12M330 185h12M330 210h12M330 235h12M330 260h12M330 285h12M330 310h12M330 335h12M330 360h12M330 385h12" stroke="#5b4a35" stroke-width="2"/></g>
+<g><path d="M742 78L742 368M846 78V368" stroke="#8b6b41" stroke-width="5"/><path d="M738 82H850" stroke="#8b6b41" stroke-width="6" stroke-linecap="round"/><path d="M738 366H850L842 382H746Z" fill="#a98452" stroke="#6b4f2c" stroke-width="2"/></g>
+<g><path d="M1036 58H1060V436H1036Z" fill="#a7aca4"/><path d="M1042 74H1058V410H1042Z" fill="#8b6b41"/><path d="M1042 122h16M1042 158h16M1042 194h16M1042 230h16M1042 266h16M1042 302h16M1042 338h16M1042 374h16" stroke="#5a4325" stroke-width="2.5"/><path d="M1028 56H1068" stroke="#7d827b" stroke-width="8" stroke-linecap="round"/></g>`,
+    defs:`<g id="shr"><path d="M2 14Q10-2 26 2 36 5 38 14L33 15Q30 9 23 9 12 8 8 18Z" fill="#e89a80"/><path d="M2 14L-7 9M2 14L-8 15" stroke="#c96f55" stroke-width="1.6"/><path d="M38 14l6 5-9 0Z" fill="#c96f55"/><path d="M14 10l-1 7M19 9l0 7M24 9l2 6" stroke="#c96f55" stroke-width="1.6"/></g>`,
+    before:{top:110,
+      layers:[{at:0,sal:7,do:5.2,temp:26},{at:.3,sal:7,do:5.0,temp:26},{at:.4,sal:21,do:2.2,temp:27},{at:1.2,sal:21,do:1.6,temp:27}],
+      art:`<path d="M60 110H1040V188H60Z" fill="#bfdedd"/><path d="M60 185H1040V210H60Z" fill="#83b4b6"/><path d="M60 210H1040V415H60Z" fill="#34757b"/><path d="M60 112H1040" stroke="#eef7f5" stroke-width="3"/><path d="M90 197q20-7 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#d3e8e6" stroke-width="2"/>`,
+      life:`<g fill="#5b3d22"><circle cx="760" cy="363" r="4"/><circle cx="771" cy="361" r="4"/><circle cx="783" cy="363" r="4"/><circle cx="794" cy="360" r="4"/><circle cx="806" cy="363" r="4"/><circle cx="818" cy="361" r="4"/><circle cx="829" cy="363" r="4"/></g><g><path d="M520 104h84v8h-84Z" fill="#4e6468"/><g stroke="#e4ebe8" stroke-width="4" stroke-linecap="round"><path d="M535 92v30M520 107h30M525 97l20 20M545 97l-20 20M589 92v30M574 107h30M579 97l20 20M599 97l-20 20"/></g></g>
+<use href="#shr" x="426" y="118"/><use href="#shr" x="462" y="126"/><use href="#shr" x="440" y="142"/>
+<g transform="rotate(180 660 385)"><use href="#shr" x="640" y="376"/><use href="#shr" x="592" y="372"/><use href="#shr" x="690" y="374"/></g><use href="#shr" x="650" y="372"/>
+<g fill="none" stroke="#8f8b7c" stroke-width="2"><circle cx="500" cy="394" r="4"/><circle cx="512" cy="384" r="3"/><circle cx="494" cy="378" r="2.5"/></g>`},
+    after:{top:160,
+      layers:[{at:0,sal:19.6,do:4.6,temp:26.7},{at:1,sal:19.6,do:4.3,temp:26.7}],
+      art:`<path d="M60 108H1040V170H60Z" fill="#7b6e55"/><path d="M60 104H1040V116H60Z" fill="#6f8f6c"/><path d="M60 160H1040V415H60Z" fill="#5a999c"/><path d="M60 162H1040" stroke="#eef7f5" stroke-width="3"/>`,
+      life:`<g><path d="M520 154h84v8h-84Z" fill="#4e6468"/><g stroke="#e4ebe8" stroke-width="4" stroke-linecap="round"><path d="M535 142v30M520 157h30M525 147l20 20M545 147l-20 20M589 142v30M574 157h30M579 147l20 20M599 147l-20 20"/></g></g>
+<g fill="#eef7f5"><circle cx="512" cy="172" r="5"/><circle cx="560" cy="176" r="6"/><circle cx="614" cy="171" r="5"/><circle cx="500" cy="186" r="3.5"/><circle cx="580" cy="194" r="4"/><circle cx="628" cy="190" r="3.5"/></g>
+<use href="#shr" x="300" y="376"/><use href="#shr" x="450" y="372"/><use href="#shr" x="640" y="378"/><use href="#shr" x="920" y="374"/>`},
+    stations:[
+      {q:'q1',name:'The caretaker’s meter',x:140,y:150},
+      {q:'q2',name:'The depth stake',x:372,y:205},
+      {q:'q3',name:'The dead shrimp',x:640,y:345},
+      {q:'q4',name:'Weak shrimp at the surface',x:470,y:155},
+      {q:'q5',name:'Bubbles in the sludge',x:500,y:360},
+      {q:'q6',name:'The feeding tray',x:795,y:335},
+      {q:'q7',name:'The water gate',x:985,y:170,after:6}],
+    tasksTitle:'Carry out the fix',
+    tasks:[
+      {name:'Start the aerator',x:562,y:150,did:'The paddlewheels turn. Bottom water is lifted and mixed with the oxygen-rich surface.'},
+      {name:'Open the top gate boards',x:985,y:150,did:'The top boards come off. The fresh layer flows out, and the salty water stays.'},
+      {name:'Stop the feed',x:795,y:335,did:'The tray is cleared. No more feed will rot in the pond today.'}],
+    done:'Hours later, the layers are gone. Swim down and compare: every depth now reads 19.6 ppt, and the bottom has oxygen again.'
   },
 
   questions:[
@@ -277,6 +335,7 @@ const CASES = [
       'Liming during culture: SEAFDEC suggests 150 to 300 kg/ha of agricultural or dolomitic lime, but Boyd questions how well lime works and dissolves in shrimp ponds.',
       'Oxygen use after a salinity drop: taken from a study summary.',
       '“Gusao” as the local name for flathead mullet: only “gisaw” was found in the lists searched.',
+      'Pond readings before and after the fix are made up for learning. The 19.6 ppt is calculated: draining 0.20 m at 7 ppt leaves the rest of the salt in 1.0 m.',
       'Difficulty ratings are the author’s estimate, not from PRC.']
   },
 
@@ -329,6 +388,10 @@ function problems(c){
     for(const k of['id','subject','topic','difficulty','source','clue','gus','retry'])if(!q[k])p.push(w+': missing '+k);
     if(Array.isArray(q.source))q.source.forEach(s=>S[s]||p.push(w+': unknown source '+s));else p.push(w+': source must be a list');
     one(q,w);if(q.retry)one(q.retry,w+' retry')});
+  const f=c.field;
+  if(f){for(const k of['w','h','perMeter','start','bounds','reads','before'])if(!f[k])p.push('field: missing '+k);
+    if(f.tasks&&!f.after)p.push('field: tasks need an after state');
+    c.questions.forEach(q=>{if((f.stations||[]).filter(s=>s.q==q.id).length!=1)p.push('field: needs one station for '+q.id)})}
   for(const k of['diagnosis','fix'])c.conclude[k]?opts(c.conclude[k].options,k):p.push('conclude: missing '+k);
   return p;
 }
@@ -357,13 +420,14 @@ function fig(c,name,{labels=[],pins=[],active=-1}={}){
 
 /* ---------- state ---------- */
 let cur=null, run=null;            // current case, its saved run
-const STAGES=['arrive','learn','ask','retry','diagnosis','fix','result','recap'];
-const fresh=c=>({rev:c.rev,seed:1+Math.floor(Math.random()*1e6),stage:'arrive',i:0,missed:[],clues:[],a:null,done:false,dx:null,fix:null,tries:0});
+const STAGES=['arrive','learn','field','ask','retry','diagnosis','fix','result','act','recap'];
+const fresh=c=>({rev:c.rev,seed:1+Math.floor(Math.random()*1e6),stage:'arrive',i:0,missed:[],clues:[],a:null,done:false,dx:null,fix:null,tries:0,pos:null,acted:[]});
 function valid(r,c){
   r=obj(r);const has=id=>c.questions.some(q=>q.id==id);
   if(r.rev!==c.rev||!STAGES.includes(r.stage)||!Array.isArray(r.missed)||!Array.isArray(r.clues)||!r.missed.every(has)||!r.clues.every(has)||!Number.isInteger(r.i)||r.i<0)return false;
   if(r.stage=='ask'&&r.i>=c.questions.length||r.stage=='retry'&&r.i>=r.missed.length)return false;
-  if(r.stage=='result'&&!(c.conclude.diagnosis.options[r.dx]&&c.conclude.fix.options[r.fix]))return false;
+  if((r.stage=='field'||r.stage=='act')&&!c.field||!Array.isArray(r.acted))return false;
+  if((r.stage=='result'||r.stage=='act')&&!(c.conclude.diagnosis.options[r.dx]&&c.conclude.fix.options[r.fix]))return false;
   return true;
 }
 function mix(list,salt){            // same order every time within one run
@@ -371,6 +435,7 @@ function mix(list,salt){            // same order every time within one run
   for(let i=a.length-1;i>0;i--){s=(Math.imul(s,1664525)+1013904223)>>>0;const j=Math.floor(s/4294967296*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a;
 }
+const seenQ=id=>run.clues.includes(id)||run.missed.includes(id), count=()=>cur.questions.filter(q=>seenQ(q.id)).length;
 const letters='ABCDEFGH';
 const question=()=>run.stage=='retry'?cur.questions.find(q=>q.id==run.missed[run.i]):cur.questions[run.i];
 const asked=()=>{const q=question();return run.stage=='retry'?q.retry:q};
@@ -396,7 +461,7 @@ const H=t=>`<h1 tabindex="-1" data-h>${esc(t)}</h1>`;
 function home(){
   cur=run=null;
   const notes=ready.filter(x=>!x.bad.length&&db.notes[x.c.id]);
-  show(`<div class="cover"><div><h1 tabindex="-1" data-h>Gus’s Field Notebook</h1><p>Solve a field case. Review for the fisheries board exam one concept at a time.</p>
+  show(`<div class="cover"><div><h1 tabindex="-1" data-h>Gus’s Field Notebook</h1><p>Swim the pond as Gus, find the clues, and fix the problem. A calm review for the fisheries board exam.</p>
   <svg viewBox="0 0 360 170" role="img" aria-label="Gus, a young mullet in a straw hat, swimming in calm water">
   <rect y="22" width="360" height="148" rx="10" fill="#3d7d82"/><path d="M0 34C40 24 80 24 120 32S210 42 250 32 330 24 360 32V22a10 10 0 0 0-10-10H10A10 10 0 0 0 0 22Z" fill="#a9cfcf"/>
   <path d="M0 146C60 128 120 140 180 148S300 158 360 138V160a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10Z" fill="#2b5f63"/>
@@ -417,8 +482,8 @@ function home(){
 
 function frame(body,keep){
   const n=cur.questions.length,m=run.missed.length,total=n+m+5;
-  const at={arrive:0,learn:1,ask:2+run.i+(run.done?1:0),retry:2+n+run.i+(run.done?1:0),diagnosis:2+n+m,fix:3+n+m,result:4+n+m,recap:total}[run.stage];
-  const where={arrive:'Arrive',learn:'Learn',ask:`Question ${run.i+1} of ${n}`,retry:`Second look ${run.i+1} of ${m}`,diagnosis:'Conclude',fix:'Conclude',result:'Result',recap:'Recap'}[run.stage];
+  const at={arrive:0,learn:1,field:2+count(),ask:2+count(),act:4+n+m,retry:2+n+run.i+(run.done?1:0),diagnosis:2+n+m,fix:3+n+m,result:4+n+m,recap:total}[run.stage];
+  const where={arrive:'Arrive',learn:'Learn',field:`${count()} of ${n} places searched`,act:'Rescue',ask:`Question ${count()+(run.done?0:1)} of ${n}`,retry:`Second look ${run.i+1} of ${m}`,diagnosis:'Conclude',fix:'Conclude',result:'Result',recap:'Recap'}[run.stage];
   show(`<header><div><div class="row"><button class="plain" data-do="home">Notebook</button><span class="small">${where}</span></div>
   <div class="bar" role="progressbar" aria-label="Case progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${at}"><i style="width:${at/total*100}%"></i></div></div></header>
   <main class="stack">${note()}${body}</main>`,keep);
@@ -432,7 +497,8 @@ let slot=0;                         // active blank in a label question
 function draw(keep){
   save();const c=cur,s=run.stage;
   if(s=='arrive')return frame(`<article class="sheet">${H(c.title)}${c.arrive.diagram?fig(c,c.arrive.diagram):''}<div>${c.arrive.text.map(t=>`<p>${esc(t)}</p>`).join('')}</div>${gusSays(c.arrive.gus)}<button class="go" data-do="next">Start the case</button></article>`);
-  if(s=='learn')return frame(`<article class="sheet"><p class="small">Key concept</p>${H(c.learn.title)}${fig(c,c.learn.diagram,{labels:c.learn.labels})}${c.learn.text.map(t=>`<p>${esc(t)}</p>`).join('')}<button class="go" data-do="next">Investigate</button></article>`);
+  if(s=='learn')return frame(`<article class="sheet"><p class="small">Key concept</p>${H(c.learn.title)}${fig(c,c.learn.diagram,{labels:c.learn.labels})}${c.learn.text.map(t=>`<p>${esc(t)}</p>`).join('')}<button class="go" data-do="next">${c.field?'Dive in':'Investigate'}</button></article>`);
+  if(s=='field'||s=='act')return swim();
   if(s=='ask'||s=='retry'){
     const base=question(),q=asked(),a=run.a,done=run.done,g=done?grade(q,a):null,salt=base.id+s;
     let body;
@@ -442,7 +508,7 @@ function draw(keep){
       body=fig(c,q.diagram,{pins:q.pins,active:done?-1:slot})+`<div class="opts">${q.pins.map((p,i)=>`<button class="opt${done?(v[i]==p.is?' right':' wrong'):''}" data-do="slot" data-v="${i}" aria-pressed="${!done&&i==slot}"${done?' disabled':''}><b>${i+1}</b><span>${v[i]?esc(v[i]):'Tap, then choose a label'}</span>${done&&v[i]!=p.is?`<em>Correct: ${esc(p.is)}</em>`:''}</button>`).join('')}</div>`
       +(done?'':`<div class="bank"><p class="small">Labels for zone ${slot+1}. One label is extra.</p>${mix(q.pins.map(p=>p.is).concat(q.extra||[]),salt).map(t=>`<button data-do="tag" data-v="${esc(t)}"${v.includes(t)?' disabled':''}>${esc(t)}</button>`).join('')}</div>`).replace('One label is extra.',q.extra?.length==1?'One label is extra.':q.extra?.length?'Some labels are extra.':'');
     }else body=options(q.options,salt,a,done,q.type=='error');
-    const last=s=='retry'?run.i==run.missed.length-1:run.i==c.questions.length-1&&!run.missed.length;
+    const all=count()==c.questions.length,last=s=='retry'?run.i==run.missed.length-1:all&&!run.missed.length;
     const clueNow=run.clues.includes(base.id);
     return frame(`<article class="sheet">${s=='retry'?'<p class="small">Same idea, asked another way</p>':''}<h1 tabindex="-1" data-h style="font-size:22px">${esc(q.ask)}</h1>${q.hint?`<p class="small">${esc(q.hint)}</p>`:''}${body}
     <p role="alert" id="msg"></p>
@@ -451,8 +517,8 @@ function draw(keep){
       ${g.ok?'':gusSays(base.gus)}
       ${base.check?`<p class="chk"><strong>NEEDS CHECKING:</strong> ${esc(base.check)}</p>`:''}
       <p class="small">${esc(base.subject)} · ${esc(base.topic)} · ${esc(base.difficulty)}<br>Source: ${base.source.map(k=>esc(c.sources[k].t)).join('; ')}</p>
-      <button class="go" data-do="next">${last?'Go to the conclusion':s=='ask'&&run.i==c.questions.length-1?'Take a second look':'Next question'}</button>`
-    :`<button class="go" data-do="check">Check answer</button>`}
+      <button class="go" data-do="next">${last?'Go to the conclusion':s=='ask'&&all?'Take a second look':s=='ask'&&c.field?'Back to the pond':'Next question'}</button>`
+    :`<button class="go" data-do="check">Check answer</button>${s=='ask'&&c.field?'<button class="plain" data-do="leave">Back to the pond</button>':''}`}
     ${clues()}</article>`,keep);
   }
   if(s=='diagnosis'||s=='fix'){
@@ -460,11 +526,11 @@ function draw(keep){
     return frame(`<article class="sheet">${H(k.ask)}${s=='diagnosis'?clues(true):`<p class="small">Your diagnosis: ${esc(c.conclude.diagnosis.options[run.dx].t)}</p>`}${options(k.options,s,v,false)}<p role="alert" id="msg"></p><button class="go" data-do="settle">${s=='fix'?'See what happens':'Set the diagnosis'}</button>${s=='fix'?clues():''}</article>`,keep);
   }
   if(s=='result'){
-    const D=c.conclude.diagnosis.options,F=c.conclude.fix.options,d=D[run.dx],f=F[run.fix],ok=d.ok&&f.ok,end=ok||run.tries>1;
+    const D=c.conclude.diagnosis.options,F=c.conclude.fix.options,d=D[run.dx],f=F[run.fix],ok=d.ok&&f.ok,end=ok||run.tries>1,todo=!!c.field?.tasks;
     const line=(name,o,list)=>`<section class="fb${o.ok?'':' miss'}"><h2>${name}: ${o.ok?'right':'not this one'}</h2><p><strong>${esc(o.t)}.</strong>${o.ok?'':' '+esc(o.no)}</p>${!o.ok&&run.tries>1?`<p><strong>Answer:</strong> ${esc(list.find(x=>x.ok).t)}.</p>`:''}</section>`;
-    return frame(`<article class="sheet">${H(ok?'Case solved':end?'What really happened':'The case is still open')}<p>${esc(f.ok?c.conclude.good:f.result||f.no)}</p>${line('Diagnosis',d,D)}${line('Fix',f,F)}
-    ${end?`<p>${esc(c.conclude.why)}</p>`:''}${end&&!f.ok?`<p><strong>With the right fix:</strong> ${esc(c.conclude.good)}</p>`:''}${end?'':gusSays(c.conclude.gusMiss)}
-    ${end?'<button class="go" data-do="finish">Write the notebook page</button>':'<button class="go" data-do="again">Look again</button>'}</article>`);
+    return frame(`<article class="sheet">${H(ok?'Case solved':end?'What really happened':'The case is still open')}<p>${esc(f.ok?(todo?'You found the cause. Now help the pond recover.':c.conclude.good):f.result||f.no)}</p>${line('Diagnosis',d,D)}${line('Fix',f,F)}
+    ${end?`<p>${esc(c.conclude.why)}</p>`:''}${end&&!f.ok&&!todo?`<p><strong>With the right fix:</strong> ${esc(c.conclude.good)}</p>`:''}${end?'':gusSays(c.conclude.gusMiss)}
+    ${end?(todo?'<button class="go" data-do="rescue">Carry out the right fix</button>':'<button class="go" data-do="finish">Write the notebook page</button>'):'<button class="go" data-do="again">Look again</button>'}</article>`);
   }
   if(s=='recap')return page(true);
 }
@@ -484,6 +550,72 @@ function page(end){
   if(end)frame(html);
   else show(`<header><div class="row"><button class="plain" data-do="home">Notebook</button></div></header><main class="stack">${html}</main>`);
 }
+
+/* ---------- the field: the player swims Gus through the case's world ---------- */
+let sc=null;                        // live scene; only redraws while Gus is moving
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function swim(){
+  const f=cur.field,acting=run.stage=='act',over=acting&&f.tasks.every((_,i)=>run.acted.includes(i)),st=over?f.after:f.before,n=count();
+  const spots=over?[]:acting?f.tasks.map((t,i)=>({...t,i,done:run.acted.includes(i)})):f.stations.map(t=>({...t,i:cur.questions.findIndex(q=>q.id==t.q),done:seenQ(t.q),lock:(t.after||0)>n}));
+  const p=obj(run.pos);sc={f,st,spots,x:Number.isFinite(p.x)?p.x:f.start.x,y:Number.isFinite(p.y)?p.y:f.start.y,dir:p.dir==1?1:-1,held:null,near:null,raf:0,msg:sc?.msg||''};
+  frame(`<div class="field"><div><h1 tabindex="-1" data-h style="font-size:22px">${esc(acting?(over?'The pond recovers':f.tasksTitle):f.title)}</h1><p class="small" aria-live="polite" id="tell">${esc(over?(sc.msg+' '+f.done).trim():sc.msg||f.hint)}</p></div>
+  <svg class="scene" id="scene" tabindex="0" role="application" aria-label="Pond. Use the arrow keys to swim, or the Places list below."><defs>${f.defs||''}</defs>${f.back||''}${st.art}${f.front||''}${st.life||''}
+  ${spots.map(t=>`<g opacity="${t.lock?.55:1}"><circle cx="${t.x}" cy="${t.y}" r="15" fill="${t.done?'#d3e9e1':'#fff'}" stroke="${t.done?'#2f7d6b':'#b0533a'}" stroke-width="3"/>${t.done?`<path d="M${t.x-6} ${t.y}l4 5 8-10" fill="none" stroke="#2f7d6b" stroke-width="3" stroke-linecap="round"/>`:`<text x="${t.x}" y="${t.y+6}" fill="#17363a">${acting?'!':'?'}</text>`}</g>`).join('')}
+  <g id="gus"><g id="body">${GUS}</g></g></svg>
+  <div class="meter" id="meter"></div>
+  ${over?'<button class="go" data-do="finish">Write the notebook page</button>':'<button class="go" data-do="look" id="look" disabled></button>'}
+  ${spots.length?`<details><summary>Places</summary><div class="opts">${spots.map((t,k)=>`<button data-do="swimto" data-v="${k}">${esc(t.name)}${t.done?' (done)':t.lock?' (later)':''}</button>`).join('')}</div></details>`:''}
+  ${acting?'':clues()}</div>`);
+  sc.msg='';sc.el=document.getElementById('scene');const c=inWater(sc.x,sc.y);sc.x=c.x;sc.y=c.y;sc.tx=c.x;sc.ty=c.y;paint(0);
+  const at=e=>{sc.held={x:e.clientX,y:e.clientY};aim(true)};
+  sc.el.addEventListener('pointerdown',e=>{e.preventDefault();sc.el.focus({preventScroll:true});try{sc.el.setPointerCapture(e.pointerId)}catch(_){}at(e)});
+  sc.el.addEventListener('pointermove',e=>{if(sc.held){sc.held={x:e.clientX,y:e.clientY};aim(false)}});
+  for(const k of['pointerup','pointercancel'])sc.el.addEventListener(k,()=>{sc.held=null});
+}
+function inWater(x,y){              // keep Gus between the banks, the surface and the bottom
+  const f=sc.f,b=f.bounds;y=Math.max(sc.st.top+20,Math.min(b.y2-22,y));
+  const k=(y-b.y1)/(b.y2-b.y1),l=b.left[0]+(b.left[1]-b.left[0])*k+44,r=b.right[0]+(b.right[1]-b.right[0])*k-44;
+  return{x:Math.max(l,Math.min(r,x)),y};
+}
+function view(){const w=sc.el.clientWidth||340,h=sc.el.clientHeight||340,vw=Math.min(sc.f.w,w/h*sc.f.h),vh=vw*h/w;return{vw,vh,x:Math.max(0,Math.min(sc.f.w-vw,sc.x-vw/2)),y:(sc.f.h-vh)/2,k:vw/w}}
+function aim(tap){
+  const r=sc.el.getBoundingClientRect(),v=view();let x=v.x+(sc.held.x-r.left)*v.k,y=v.y+(sc.held.y-r.top)*v.k;
+  if(tap){const t=sc.spots.find(t=>Math.hypot(t.x-x,t.y-y)<34);if(t){x=t.x;y=t.y;sc.held=null}}
+  steer(x,y);
+}
+function steer(x,y){const c=inWater(x,y);sc.tx=c.x;sc.ty=c.y;
+  if(still.matches){sc.dir=c.x>sc.x?1:c.x<sc.x?-1:sc.dir;sc.x=c.x;sc.y=c.y;rest();return}
+  if(!sc.raf){sc.last=0;sc.raf=requestAnimationFrame(step)}}
+function step(t){
+  const s=sc;s.raf=0;if(!s.el.isConnected)return;
+  const dt=Math.min(.05,s.last?(t-s.last)/1000:.016);s.last=t;if(s.held)aimHeld();
+  const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),go=260*dt;
+  if(Math.abs(dx)>3)s.dir=dx>0?1:-1;
+  if(d<=go){s.x=s.tx;s.y=s.ty;if(!s.held)return rest();paint(0)}
+  else{s.x+=dx/d*go;s.y+=dy/d*go;const c=inWater(s.x,s.y);s.x=c.x;s.y=c.y;paint(t)}
+  s.raf=requestAnimationFrame(step);
+}
+function aimHeld(){const r=sc.el.getBoundingClientRect(),v=view(),c=inWater(v.x+(sc.held.x-r.left)*v.k,v.y+(sc.held.y-r.top)*v.k);sc.tx=c.x;sc.ty=c.y}
+function rest(){paint(0);run.pos={x:Math.round(sc.x),y:Math.round(sc.y),dir:sc.dir};save()}
+function paint(t){
+  const s=sc,f=s.f,v=view(),L=s.st.layers;
+  s.el.setAttribute('viewBox',`${v.x} ${v.y} ${v.vw} ${v.vh}`);
+  document.getElementById('gus').setAttribute('transform',`translate(${s.x} ${s.y}) scale(${-s.dir*.36} .36) rotate(${t?Math.sin(t/90)*3:0}) translate(-126 -64)`);
+  const d=Math.max(0,(s.y-s.st.top)/f.perMeter);let i=L.findIndex(l=>l.at>=d);if(i<0)i=L.length-1;const b=L[i],a=L[Math.max(0,i-1)],k=b.at>a.at?Math.max(0,Math.min(1,(d-a.at)/(b.at-a.at))):0;
+  document.getElementById('meter').innerHTML=`<div>Depth<b>${d.toFixed(1)}</b>m</div>`+f.reads.map(r=>{const n=a[r.k]+(b[r.k]-a[r.k])*k,low=r.low!=null&&n<r.low;return `<div${low?' class="low"':''}>${esc(r.t)}<b>${n.toFixed(r.d||0)}</b>${esc(r.u)}${low?', low':''}</div>`}).join('');
+  const look=document.getElementById('look');if(!look)return;
+  const near=s.spots.map(q=>[Math.hypot(q.x-s.x,q.y-s.y),q]).filter(q=>q[0]<62).sort((p,q)=>p[0]-q[0])[0]?.[1]||null;s.near=near;
+  look.disabled=!near||near.done||near.lock;
+  look.textContent=!near?(run.stage=='act'?'Swim to a ! mark':'Swim to a ? mark'):near.done?near.name+': done':near.lock?near.name+': search the other places first':(run.stage=='act'?'':'Look closer: ')+near.name;
+}
+addEventListener('resize',()=>{if(sc?.el?.isConnected)paint(0)});
+addEventListener('keydown',e=>{
+  const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!sc?.el?.isConnected)return;
+  if(e.key=='Enter'&&e.target==sc.el){const b=document.getElementById('look');if(b&&!b.disabled)act.look();return}
+  if(!m||(e.target!=sc.el&&e.target!=document.body&&!e.target.matches?.('[data-h]')))return;
+  e.preventDefault();steer(sc.x+m[0]*60,sc.y+m[1]*45);
+});
 
 /* ---------- actions ---------- */
 const say=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
@@ -507,10 +639,16 @@ const act={
   },
   next(){
     const s=run.stage,n=cur.questions.length;
-    if(s=='arrive')goTo('learn');else if(s=='learn')goTo('ask');
-    else if(s=='ask')run.i+1<n?goTo('ask',run.i+1):goTo(run.missed.length?'retry':'diagnosis');
+    if(s=='arrive')goTo('learn');else if(s=='learn')goTo(cur.field?'field':'ask');
+    else if(s=='ask')cur.field&&count()<n?goTo('field'):!cur.field&&run.i+1<n?goTo('ask',run.i+1):goTo(run.missed.length?'retry':'diagnosis');
     else run.i+1<run.missed.length?goTo('retry',run.i+1):goTo('diagnosis');
   },
+  look(){const t=sc.near;if(!t||t.done||t.lock)return;run.pos={x:sc.x,y:sc.y,dir:sc.dir};
+    if(run.stage=='field')return goTo('ask',t.i);
+    run.acted.push(t.i);sc.msg=t.did;draw()},
+  swimto(b){const t=sc.spots[b.dataset.v];sc.el.scrollIntoView({block:'center'});steer(t.x,t.y)},
+  leave(){goTo('field')},
+  rescue(){run.acted=[];sc=null;goTo('act')},
   settle(){
     const v=run.stage=='fix'?run.fix:run.dx;if(v==null)return say('Choose one first.');
     if(run.stage=='diagnosis'){const F=cur.conclude.fix.options[run.fix];if(F&&F.ok){run.tries++;goTo('result')}else goTo('fix')}
